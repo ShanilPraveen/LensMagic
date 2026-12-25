@@ -9,15 +9,20 @@ export function Story() {
   const [active, setActive] = useState(0);
 
   useEffect(() => {
-    const steps = story.current?.querySelectorAll<HTMLElement>("[data-chapter]");
-    if (!steps || !window.IntersectionObserver) return;
+    const container = story.current;
+    if (!container || !window.IntersectionObserver) return;
+    const steps = container.querySelectorAll<HTMLElement>("[data-chapter]");
+    container.classList.add("story-enhanced");
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) setActive(Number((entry.target as HTMLElement).dataset.chapter));
       }
     }, { rootMargin: "-42% 0px -42% 0px" });
     steps.forEach((step) => observer.observe(step));
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      container.classList.remove("story-enhanced");
+    };
   }, []);
 
   return (
@@ -35,6 +40,7 @@ export function Story() {
             <div className="story-description">
               <p className="eyebrow"><span /> Frame 0{index + 1}</p>
               <h3>{title}</h3>
+              <span className="story-alt sr-only">{photo.alt}</span>
               <p>{body}</p>
             </div>
           </article>
