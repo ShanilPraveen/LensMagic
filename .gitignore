@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.env*.local
+/photos/
+/SKILL.md
+/examples/
+/media/
+/references/
+/scripts/shoot.py
