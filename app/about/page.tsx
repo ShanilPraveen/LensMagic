@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { photos, photoSrc } from "../photos";
+import { featured, photoSrc } from "../photos";
 
 export const metadata: Metadata = { title: "About" };
 
 export default function About() {
-  const photo = photos[3];
+  const photo = featured.about;
   return (
     <div className="shell interior about-layout">
       <header className="interior-header">

@@ -3,10 +3,10 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Gallery } from "./gallery";
 import { Story } from "./story";
-import { photos, photoSrc } from "./photos";
+import { featured, photoSrc } from "./photos";
 
 export default function Home() {
-  const hero = photos[1];
+  const hero = featured.cover;
 
   return (
     <>
@@ -45,7 +45,7 @@ export default function Home() {
           <h2 id="selected-title">Selected <em>frames.</em></h2>
           <Link className="text-link" href="/work">All photographs <ArrowUpRight aria-hidden="true" /></Link>
         </div>
-        <Gallery items={[photos[3], photos[2], photos[4]]} />
+        <Gallery items={featured.homeGallery} />
       </section>
 
       <section className="shell home-contact">
