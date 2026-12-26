@@ -1,4 +1,7 @@
-import { mkdir } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { mkdir, mkdtemp, rename, rm } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { exiftoolPath } from "exiftool-vendored";
 import sharp from "sharp";
 
 const [source, id] = process.argv.slice(2);
@@ -7,11 +10,27 @@ if (!source || !id || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
   process.exit(1);
 }
 
-await mkdir("public/photographs", { recursive: true });
-const result = await sharp(source)
-  .autoOrient()
-  .resize({ width: 1900, height: 1900, fit: "inside", withoutEnlargement: true })
-  .webp({ quality: 86 })
-  .toFile(`public/photographs/${id}.webp`);
+const target = resolve("public/photographs", id + ".jpg");
+if (resolve(source) === target) throw new Error("Choose a source outside the public gallery.");
 
-console.log(`${id}: ${result.width} × ${result.height}, ${Math.round(result.size / 1024)} KB`);
+await mkdir("public/photographs", { recursive: true });
+const staging = await mkdtemp(".photo-import-");
+const output = join(staging, id + ".jpg");
+try {
+  const metadata = await sharp(source).metadata();
+  if (metadata.format === "jpeg") {
+    // Preserve JPEG pixels and colour while removing private tags and motion footage.
+    execFileSync(await exiftoolPath(), [
+      "-all=", "--ICC_Profile", "-trailer:all=",
+      ...(metadata.orientation > 1 ? ["-tagsFromFile", "@", "-Orientation"] : []),
+      "-o", output, resolve(source),
+    ], { env: { ...process.env, LC_ALL: "C" } });
+  } else {
+    await sharp(source).autoOrient().jpeg({ quality: 95 }).toFile(output);
+  }
+  const { autoOrient } = await sharp(output).metadata();
+  await rename(output, target);
+  console.log(`${id}: ${autoOrient.width} x ${autoOrient.height}`);
+} finally {
+  await rm(staging, { recursive: true, force: true });
+}

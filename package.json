@@ -23,6 +23,7 @@
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "exiftool-vendored": "^39.6.0",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.9.0"
   }
