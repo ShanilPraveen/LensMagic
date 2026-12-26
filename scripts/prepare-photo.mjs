@@ -21,14 +21,17 @@ try {
   if (metadata.format === "jpeg") {
     // Preserve JPEG pixels and colour while removing private tags and motion footage.
     execFileSync(await exiftoolPath(), [
-      "-all=", "--ICC_Profile", "-trailer:all=",
-      ...(metadata.orientation > 1 ? ["-tagsFromFile", "@", "-Orientation"] : []),
+      "-all=", "-trailer:all=", "-tagsFromFile", "@", "-ICC_Profile",
+      ...(metadata.orientation > 1 ? ["-Orientation"] : []),
       "-o", output, resolve(source),
-    ], { env: { ...process.env, LC_ALL: "C" } });
+    ], { env: { ...process.env, LC_ALL: "C" }, stdio: "pipe" });
   } else {
     await sharp(source).autoOrient().jpeg({ quality: 95 }).toFile(output);
   }
-  const { autoOrient } = await sharp(output).metadata();
+  const { autoOrient, icc } = await sharp(output).metadata();
+  if (metadata.format === "jpeg" && metadata.icc && !metadata.icc.equals(icc ?? Buffer.alloc(0))) {
+    throw new Error("Could not preserve the JPEG colour profile.");
+  }
   await rename(output, target);
   console.log(`${id}: ${autoOrient.width} x ${autoOrient.height}`);
 } finally {
