@@ -9,7 +9,7 @@ const links = [
   { href: "/", label: "Home" },
   { href: "/gallery", label: "Gallery" },
   { href: "/about", label: "About" },
-  { href: "/about#contact", label: "Get in touch" },
+  { href: "/about#contact", label: "Contact" },
 ];
 
 export function Wordmark() {
