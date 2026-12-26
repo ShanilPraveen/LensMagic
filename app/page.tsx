@@ -13,7 +13,7 @@ export default function Home() {
       <section className="hero" aria-labelledby="home-title">
         <div className="hero-image">
           <Image src={photoSrc(cover)} alt={cover.alt} style={{ objectPosition: cover.focalPoint }}
-            fill sizes="100vw" preload />
+            fill sizes="(max-width: 760px) max(100vw, 106svh), max(128vw, 134svh)" preload />
         </div>
         <div className="hero-copy">
           <p className="kicker">The world through my lens</p>
