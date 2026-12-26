@@ -11,8 +11,8 @@ export default function About() {
       <article className="about spread inner">
         <div className="spread-heading">
           <p className="kicker">The person behind the lens</p>
-          <h1>Hi, I’m <em>Shanil.</em></h1>
-          <p className="lede">A curious observer, nature enthusiast and someone who finds joy in capturing the world through a lens.</p>
+          <h1>Hi, I&apos;m <em>Shanil.</em></h1>
+          <p className="lede">I&apos;m a Computer Science and Engineering undergraduate at the University of Moratuwa, with a passion for photography and a curiosity about the world around me. Beyond technology, I enjoy exploring nature and capturing moments that often go unnoticed.</p>
         </div>
         <figure>
           <div className="portrait">
@@ -21,9 +21,8 @@ export default function About() {
           </div>
         </figure>
         <div className="prose">
-          <p>I take most of my photographs with my phone. I like having a camera in my pocket when the light changes, whether I’m looking out over the hills or stopping to see the rain on a flower.</p>
-          <p>Nature is what draws me outside, but I’m just as curious about the curve of a railway line, the face of a clock tower or the way a familiar object catches the light.</p>
-          <p>LensMajic is where I keep the moments I want to revisit and share them with people who love photography too.</p>
+          <p>I primarily use my mobile phone for photography, experimenting with light, composition and different perspectives. Capturing a beautiful photograph gives me a great sense of satisfaction, whether it&apos;s a breathtaking landscape, a tiny detail in nature or an everyday object seen from a different angle. I use Adobe Lightroom and Snapseed to refine my photographs and bring my creative vision to life.</p>
+          <p>LensMajic is my personal creative space where I share my photographic journey, express my perspective and connect with others who appreciate the beauty of the world through a lens.</p>
         </div>
       </article>
       <Contact />
