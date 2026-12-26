@@ -22,8 +22,9 @@ function animateStory(section: HTMLElement) {
       timeline.to(scene, { opacity: 1, duration: 0.58 }, start);
       timeline.from(caption, { opacity: 0, y: 30, duration: 0.36 }, start + 0.25);
     }
+    // Keep the final zoom within the meter so the frame and caption settle together.
     timeline.fromTo(scene.querySelector("img"), { scale: 1.075 },
-      { scale: 1, duration: 1.5, ease: "none" }, Math.max(0, start));
+      { scale: 1, duration: Math.min(1.5, duration - start), ease: "none" }, Math.max(0, start));
     if (index < scenes.length - 1) {
       timeline.to(caption, { opacity: 0, y: -24, duration: 0.32 }, start + 0.95);
     }

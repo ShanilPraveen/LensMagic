@@ -7,7 +7,8 @@ export function Story() {
       <div className="story-stage">
         {story.map(({ photo, line, emphasis }) => (
           <figure key={photo.id} className="scene">
-            <Image src={photoSrc(photo)} alt={photo.alt} fill sizes="100vw"
+            <Image src={photoSrc(photo)} alt={photo.alt} fill
+              sizes={`(max-width: 760px) max(100vw, ${Math.ceil(72 * photo.width / photo.height)}svh), 100vw`}
               style={{ objectPosition: photo.focalPoint }} />
             <figcaption>{line}<em>{emphasis}</em></figcaption>
           </figure>
