@@ -1,94 +1,68 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
-import { useRef, useState } from "react";
-import { collections, type Photo, photoSrc } from "./photos";
+import { Expand } from "lucide-react";
+import { useState, type CSSProperties } from "react";
+import { type Photo, photoSrc } from "./photos";
+import { useViewer } from "./viewer";
 
-type Filter = "All" | Photo["category"];
-const filters: Filter[] = ["All", ...collections.map(({ name }) => name)];
-
-export function Gallery({ items, filterable = false }: { items: Photo[]; filterable?: boolean }) {
-  const [filter, setFilter] = useState<Filter>("All");
-  const [current, setCurrent] = useState(0);
-  const [open, setOpen] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const swipeStart = useRef<number | null>(null);
-  const visible = filter === "All" ? items : items.filter((photo) => photo.category === filter);
-  const activePhoto = visible[current];
-
-  function move(direction: number) {
-    setCurrent((index) => (index + direction + visible.length) % visible.length);
-  }
-
+function Frame({ photo, featured, placement }: { photo: Photo; featured: boolean; placement?: CSSProperties }) {
+  const open = useViewer();
+  const [failed, setFailed] = useState(false);
   return (
-    <>
-      {filterable && <div className="filters flex flex-wrap items-center" role="group" aria-label="Filter photographs">
-        {filters.map((name) => <button type="button" key={name} aria-pressed={filter === name} onClick={() => setFilter(name)}>{name === "All" ? "All photographs" : name}</button>)}
-        <span role="status">{visible.length} {visible.length === 1 ? "photograph" : "photographs"}</span>
-      </div>}
-      {visible.length === 0 && <p className="empty-gallery">{collections.find(({ name }) => name === filter)?.empty}</p>}
-      <div className={`photo-grid grid ${filterable ? "photo-grid--archive" : ""}`}>
-        {visible.map((photo, index) => (
-          <button
-            key={photo.id}
-            type="button"
-            className="photo-card"
-            aria-label={`View ${photo.title}`}
-            onClick={(event) => {
-              trigger.current = event.currentTarget;
-              setCurrent(index);
-              setOpen(true);
-              dialog.current?.showModal();
-            }}
-          >
-            <div className="photo-card-image" style={filterable ? { aspectRatio: `${photo.width} / ${photo.height}` } : undefined}>
-              <Image src={photoSrc(photo)} alt={photo.alt} fill sizes="(max-width: 600px) 90vw, (max-width: 900px) 45vw, 32vw" />
-              <span className="photo-open"><ArrowUpRight size={19} aria-hidden="true" /></span>
-            </div>
-            <div className="photo-card-caption flex items-baseline justify-between">
-              <span>{photo.title}</span>
-              <small>{photo.category}</small>
-            </div>
-          </button>
-        ))}
-      </div>
-      <dialog
-        ref={dialog}
-        className="viewer"
-        aria-label="Photograph viewer"
-        onClose={() => { setOpen(false); trigger.current?.focus(); }}
-        onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-            event.preventDefault();
-            move(event.key === "ArrowLeft" ? -1 : 1);
-          }
-        }}
-      >
-        <button type="button" className="viewer-close viewer-control" aria-label="Close photograph viewer" autoFocus onClick={() => dialog.current?.close()}><X aria-hidden="true" /></button>
-        {open && activePhoto && (
-          <div
-            className="viewer-inner"
-            onTouchStart={(event) => { swipeStart.current = event.touches[0].clientX; }}
-            onTouchCancel={() => { swipeStart.current = null; }}
-            onTouchEnd={(event) => {
-              if (swipeStart.current === null) return;
-              const distance = event.changedTouches[0].clientX - swipeStart.current;
-              if (Math.abs(distance) > 45) move(distance > 0 ? -1 : 1);
-              swipeStart.current = null;
-            }}
-          >
-            <div className="viewer-image"><Image key={activePhoto.id} src={photoSrc(activePhoto)} alt={activePhoto.alt} fill sizes="90vw" loading="eager" /></div>
-            <div className="viewer-caption">
-              <button type="button" className="viewer-control" aria-label="Previous photograph" onClick={() => move(-1)}><ArrowLeft aria-hidden="true" /></button>
-              <div aria-live="polite"><p>{activePhoto.title}</p><small>{current + 1} / {visible.length}</small></div>
-              <button type="button" className="viewer-control" aria-label="Next photograph" onClick={() => move(1)}><ArrowRight aria-hidden="true" /></button>
-            </div>
-          </div>
+    <button
+      type="button"
+      aria-label={`View ${photo.title}${photo.sample ? " (sample)" : ""}`}
+      aria-haspopup="dialog"
+      className="frame"
+      style={{ ...placement, "--ratio": photo.width / photo.height } as CSSProperties}
+      onClick={(event) => open(photo.id, event.currentTarget)}
+    >
+      <span className="print">
+        {failed ? <span className="missing">Photograph unavailable</span> : (
+          <Image src={photoSrc(photo)} alt={photo.alt} fill onError={() => setFailed(true)}
+            style={{ objectPosition: photo.focalPoint }}
+            sizes={featured ? "(max-width: 640px) 92vw, 51vw" : "(max-width: 640px) 92vw, (max-width: 960px) 62vw, 45vw"} />
         )}
-      </dialog>
-    </>
+        <span className="print-label">
+          <span>{photo.title}{photo.sample && <small> · Sample</small>}</span>
+          <Expand aria-hidden size={17} />
+        </span>
+      </span>
+    </button>
+  );
+}
+
+// Place each successive print in the shortest column. Coordinates are in
+// column widths, so the layout can scale before images and scripts load.
+function masonry(items: Photo[], columns: number) {
+  const heights = Array<number>(columns).fill(0);
+  const positions = items.map(({ width, height }) => {
+    const column = heights.indexOf(Math.min(...heights));
+    const top = heights[column];
+    heights[column] += height / width + 0.06;
+    return { column, top };
+  });
+  const height = Math.max(...heights);
+  return {
+    ratio: columns / height,
+    styles: positions.map(({ column, top }) => ({
+      [`--x${columns}`]: `${100 * column / columns}%`,
+      [`--y${columns}`]: `${100 * top / height}%`,
+    })),
+  };
+}
+
+export function Gallery({ items, featured = false }: { items: Photo[]; featured?: boolean }) {
+  const desktop = masonry(items, 3);
+  const tablet = masonry(items, 2);
+  return (
+    <div className={featured ? "wall" : "prints"}
+      style={{ "--desktop": desktop.ratio, "--tablet": tablet.ratio } as CSSProperties}>
+      {items.map((photo, index) => (
+        <Frame key={photo.id} photo={photo} featured={featured}
+          placement={{ ...desktop.styles[index], ...tablet.styles[index] } as CSSProperties} />
+      ))}
+    </div>
   );
 }
