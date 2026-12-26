@@ -22,16 +22,21 @@ export function Navigation() {
   const header = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const sync = () => header.current?.classList.toggle("scrolled", window.scrollY > 32);
-    const desktop = matchMedia("(min-width: 761px)");
+    const desktop = matchMedia("(min-width: 761px) and (min-height: 540px)");
+    const sync = () => header.current?.classList.toggle("scrolled", !desktop.matches && window.scrollY > 32);
     const close = () => menu.current?.close();
-    sync();
-    window.addEventListener("scroll", sync, { passive: true });
-    desktop.addEventListener("change", close);
+    const adapt = () => {
+      close();
+      sync();
+      if (desktop.matches) window.removeEventListener("scroll", sync);
+      else window.addEventListener("scroll", sync, { passive: true });
+    };
+    adapt();
+    desktop.addEventListener("change", adapt);
     window.addEventListener("popstate", close);
     return () => {
       window.removeEventListener("scroll", sync);
-      desktop.removeEventListener("change", close);
+      desktop.removeEventListener("change", adapt);
       window.removeEventListener("popstate", close);
     };
   }, []);

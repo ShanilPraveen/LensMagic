@@ -43,19 +43,35 @@ em { color: var(--sand); }
 dialog { background: var(--obsidian); color: var(--ivory); width: 100%; height: 100dvh; max-height: none; max-width: none; }
 dialog::backdrop { background: #0a0c0ce6; }
 html:has(dialog[open]) { overflow: hidden; }
-.masthead { position: fixed; top: 0; inset-inline: 0; z-index: 10; transition: background .35s; }
-.masthead.scrolled { background: #0a0c0cf5; }
-.masthead .gutter { height: 96px; transition: height .35s; }
-.scrolled .gutter { height: 72px; }
+.masthead { position: absolute; top: 0; inset-inline: 0; z-index: 10; }
+.masthead .gutter { height: 96px; }
 .brand { font-size: 37px; letter-spacing: -.065em; display: inline-flex; align-items: center; min-height: 44px; }
 .brand em { color: inherit; }
 .brand span { color: var(--sand); }
-.links { display: flex; gap: clamp(26px, 3.2vw, 60px); }
-.links a { display: flex; align-items: center; position: relative; min-height: 44px; gap: 8px; font-size: 14px; font-weight: 500; text-shadow: 0 1px 8px #0a0c0c99; }
-.links a::after { content: ""; position: absolute; inset: auto 0 4px; height: 1px; background: var(--sand); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
-.links a[aria-current]::after, .links a:hover::after { transform: scaleX(1); }
-.links a:last-child { margin-left: 1.4vw; }
+.links { display: none; }
+.links a { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; }
 .links svg { color: var(--sand); }
+@media (min-width: 761px) and (min-height: 540px) {
+  :root { --rail: clamp(64px, 5.2vw, 84px); }
+  body { padding-right: var(--rail); }
+  .masthead { right: var(--rail); }
+  .links {
+    position: fixed; top: 0; right: 0; height: 100dvh; width: var(--rail);
+    display: flex; flex-direction: column; justify-content: center; gap: clamp(18px, 4svh, 54px);
+    background: var(--obsidian); border-left: 1px solid var(--line);
+  }
+  .links a {
+    writing-mode: vertical-rl; position: relative; padding-block: 0; padding-inline: 10px;
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase; transition: color .3s;
+  }
+  .links a::after {
+    content: ""; position: absolute; inset: 10px auto 10px -1px; width: 2px; background: var(--sand);
+    transform: scaleY(0); transition: transform .35s var(--ease);
+  }
+  .links a:is([aria-current], :hover, :focus-visible) { color: var(--sand); }
+  .links a:is([aria-current], :hover, :focus-visible)::after { transform: scaleY(1); }
+  .links a:focus-visible { outline-offset: -4px; }
+}
 .menu-button { display: none; }
 .menu nav { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; padding: max(95px, 19svh) var(--edge) 48px; }
 .menu nav a { display: flex; align-items: center; gap: 12px; }
@@ -79,14 +95,17 @@ footer p { font-size: 13px; color: var(--muted); }
 .email button { display: grid; place-items: center; width: 44px; height: 44px; }
 .email :is(a, button):hover { color: var(--ivory); }
 .contact [role=status] { min-height: 24px; font-size: 13px; color: var(--sand); }
-@media (max-width: 760px) {
-  :root { --edge: 22px; }
-  .links { display: none; }
+@media (max-width: 760px), (max-height: 539px) {
+  .masthead { position: fixed; transition: background .35s; }
+  .masthead.scrolled { background: #0a0c0cf5; }
   .masthead .gutter { height: 74px; }
   .brand { font-size: 32px; }
   .menu-button { display: grid; justify-items: end; align-content: center; gap: 7px; height: 44px; width: 44px; }
   .menu-button span { width: 28px; height: 1px; background: currentColor; }
   .menu-button span:last-child { width: 20px; }
+}
+@media (max-width: 760px) {
+  :root { --edge: 22px; }
   .spread { display: flex; flex-direction: column; }
   .spread-heading { align-self: stretch; }
   .spread figure { width: 100%; margin-top: 30px; }
@@ -94,10 +113,9 @@ footer p { font-size: 13px; color: var(--muted); }
   .kicker { font-size: 10px; margin-bottom: 18px; }
   footer { flex-direction: column; text-align: center; }
 }
-@media (scripting: none) and (max-width: 760px) {
+@media (scripting: none) and ((max-width: 760px) or (max-height: 539px)) {
   .menu-button, .links a:first-child, .links a:last-child { display: none; }
   .links { display: flex; gap: 14px; }
-  .links a { font-size: 13px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html:has(#introduction:target) { scroll-behavior: smooth; }
