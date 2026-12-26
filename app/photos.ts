@@ -64,7 +64,7 @@ export function getPhoto(id: string) {
 }
 
 export const cover = getPhoto("sunset");
-export const intro = getPhoto("steps");
+export const intro = getPhoto("bark");
 export const selected = ["railway", "palms", "treeline", "amber", "clock", "last-glow"].map(getPhoto);
 export const story = [
   { photo: getPhoto("after-rain"), line: "Beauty in the ", emphasis: "details." },
