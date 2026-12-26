@@ -51,7 +51,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .brand em { color: inherit; }
 .brand span { color: var(--sand); }
 .links { display: flex; gap: clamp(26px, 3.2vw, 60px); }
-.links a { display: flex; align-items: center; position: relative; min-height: 44px; gap: 8px; font-size: 14px; font-weight: 500; }
+.links a { display: flex; align-items: center; position: relative; min-height: 44px; gap: 8px; font-size: 14px; font-weight: 500; text-shadow: 0 1px 8px #0a0c0c99; }
 .links a::after { content: ""; position: absolute; inset: auto 0 4px; height: 1px; background: var(--sand); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
 .links a[aria-current]::after, .links a:hover::after { transform: scaleX(1); }
 .links a:last-child { margin-left: 1.4vw; }
@@ -96,8 +96,14 @@ figcaption { margin-top: 12px; }
   .kicker { font-size: 10px; margin-bottom: 18px; }
   footer { flex-direction: column; text-align: center; }
 }
+@media (scripting: none) and (max-width: 760px) {
+  .menu-button, .links a:first-child, .links a:last-child { display: none; }
+  .links { display: flex; gap: 14px; }
+  .links a { font-size: 13px; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  main > article, main > .collection, .menu[open] nav { animation: arrive .65s var(--ease); }
+  html:has(#introduction:target) { scroll-behavior: smooth; }
+  .about, .collection, .menu[open] nav { animation: arrive .65s var(--ease); }
   @keyframes arrive { from { opacity: .3; transform: translateY(15px); } }
 }
 @media (prefers-reduced-motion: reduce) {

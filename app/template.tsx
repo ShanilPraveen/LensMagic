@@ -42,15 +42,28 @@ export default function Template({ children }: { children: React.ReactNode }) {
     const desktop = "(min-width: 961px) and (prefers-reduced-motion: no-preference)";
     if (story) {
       motion.add(desktop, () => {
-        gsap.to(root.querySelector(".hero-image"), {
-          y: 60, ease: "none",
-          scrollTrigger: { trigger: root.querySelector(".hero"), start: "top top", end: "bottom top", scrub: true },
+        const hero = root.querySelector(".hero");
+        // The full-bleed photograph settles into a print as the introduction arrives.
+        const opening = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
         });
+        opening.fromTo(hero, { clipPath: "inset(0% 0%)" }, { clipPath: "inset(0% 7%)", duration: 1 })
+          .to(root.querySelector(".hero-bar"), { insetInline: "7%", duration: 1 }, 0)
+          .to(root.querySelector(".hero-image"), { y: 60, duration: 1 }, 0);
         gsap.fromTo(root.querySelector(".intro-print img"), { scale: 1.12, yPercent: -4 }, {
           yPercent: 4, ease: "none",
           scrollTrigger: { trigger: root.querySelector(".intro"), start: "top bottom", end: "bottom top", scrub: true },
         });
         return animateStory(story);
+      });
+      motion.add("(max-width: 960px) and (prefers-reduced-motion: no-preference)", () => {
+        story.querySelectorAll("figure").forEach((scene) => {
+          gsap.from(scene.querySelector("figcaption"), {
+            opacity: 0.2, y: 16, duration: 0.7, ease: "power2.out",
+            scrollTrigger: { trigger: scene, start: "top 65%", once: true },
+          });
+        });
       });
     }
 

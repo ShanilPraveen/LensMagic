@@ -19,7 +19,7 @@ export function CoverControl() {
   return (
     <button className="cover-control" aria-haspopup="dialog" aria-label={`View full photograph, ${cover.title}`}
       onClick={(event) => open(cover.id, event.currentTarget)}>
-      <span className="caption">{cover.title}{cover.sample && <small>Sample photograph</small>}</span>
+      <span className="caption">{cover.title}{cover.sample && <small>Sample<span> photograph</span></small>}</span>
       <span className="round"><Scan size={20} aria-hidden /></span>
     </button>
   );

@@ -40,7 +40,8 @@ function masonry(items: Photo[], columns: number) {
   const positions = items.map(({ width, height }) => {
     const column = heights.indexOf(Math.min(...heights));
     const top = heights[column];
-    heights[column] += height / width + 0.06;
+    // The print occupies 96% of its column, leaving a 4% gutter.
+    heights[column] += 0.96 * height / width + 0.04;
     return { column, top };
   });
   const height = Math.max(...heights);

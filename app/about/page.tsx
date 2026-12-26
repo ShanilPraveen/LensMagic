@@ -16,7 +16,7 @@ export default function About() {
         </div>
         <figure>
           <div className="portrait">
-            <Image src={photoSrc(portrait)} alt={portrait.alt} fill sizes="(max-width: 760px) 90vw, 42vw" preload />
+            <Image src={photoSrc(portrait)} alt={portrait.alt} fill sizes="(max-width: 760px) 165vw, 76vw" preload />
           </div>
           {portrait.sample && <figcaption>Portrait placeholder · Sample photograph</figcaption>}
         </figure>
