@@ -12,7 +12,7 @@ function Frame({ photo, featured, placement }: { photo: Photo; featured: boolean
   return (
     <button
       type="button"
-      aria-label={`View ${photo.title}${photo.sample ? " (sample)" : ""}`}
+      aria-label={`View ${photo.title}`}
       aria-haspopup="dialog"
       className="frame"
       style={{ ...placement, "--ratio": photo.width / photo.height } as CSSProperties}
@@ -25,7 +25,7 @@ function Frame({ photo, featured, placement }: { photo: Photo; featured: boolean
             sizes={featured ? "(max-width: 640px) 92vw, 51vw" : "(max-width: 640px) 92vw, (max-width: 960px) 62vw, 45vw"} />
         )}
         <span className="print-label">
-          <span>{photo.title}{photo.sample && <small> · Sample</small>}</span>
+          <span>{photo.title}</span>
           <Expand aria-hidden size={17} />
         </span>
       </span>

@@ -14,7 +14,6 @@
 .explore, .cover-control { display: flex; align-items: center; gap: 16px; }
 .explore { font-size: 11px; letter-spacing: .17em; text-transform: uppercase; }
 .cover-control { text-align: right; font-size: 13px; }
-.cover-control small { display: block; color: #d6d6cf; font-size: 11px; }
 .cover-control:hover .round { background: var(--ivory); color: var(--obsidian); }
 .intro { max-width: 1240px; }
 .intro-print { position: relative; overflow: hidden; aspect-ratio: 4 / 5; }
@@ -45,8 +44,6 @@
   .hero-bar { bottom: max(26px, env(safe-area-inset-bottom)); }
   .explore { gap: 10px; font-size: 9px; letter-spacing: .15em; }
   .cover-control { gap: 8px; font-size: 12px; }
-  .cover-control small { font-size: 10px; }
-  .cover-control small span { display: none; }
   .scene { height: 72svh; min-height: 370px; }
   .scene figcaption { bottom: 9%; }
 }

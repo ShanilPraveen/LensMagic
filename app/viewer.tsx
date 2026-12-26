@@ -19,7 +19,7 @@ export function CoverControl() {
   return (
     <button className="cover-control" aria-haspopup="dialog" aria-label={`View full photograph, ${cover.title}`}
       onClick={(event) => open(cover.id, event.currentTarget)}>
-      <span className="caption">{cover.title}{cover.sample && <small>Sample<span> photograph</span></small>}</span>
+      <span>{cover.title}</span>
       <span className="round"><Scan size={20} aria-hidden /></span>
     </button>
   );
@@ -30,7 +30,7 @@ function FullFrame({ photo }: { photo: Photo }) {
   return (
     <div className="full-frame" data-state={state}>
       {state !== "ready" && <span role="status">{state === "error" ? "Photograph unavailable" : "Loading photograph…"}</span>}
-      <Image src={photoSrc(photo)} alt={photo.alt} fill sizes="95vw" loading="eager"
+      <Image src={photoSrc(photo)} alt={photo.alt} fill unoptimized loading="eager"
         onLoad={() => setState("ready")} onError={() => setState("error")} />
     </div>
   );
@@ -85,7 +85,7 @@ export function Viewer({ children }: { children: React.ReactNode }) {
           <div aria-live="polite" aria-atomic="true">
             {photo && index !== null && <>
               <p>{photo.title}</p>
-              <small>{photo.sample && "Sample · "}{index + 1} / {photos.length}</small>
+              <small>{index + 1} / {photos.length}</small>
             </>}
           </div>
           <button className="round" aria-label="Next photograph" onClick={() => move(1)}><ArrowRight /></button>

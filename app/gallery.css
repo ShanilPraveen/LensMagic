@@ -9,7 +9,6 @@
 .prints .print { aspect-ratio: var(--ratio); margin-inline: 2%; }
 .print img { object-fit: cover; transition: transform .75s var(--ease); }
 .print-label { position: absolute; bottom: 0; inset-inline: 0; min-height: 105px; padding: clamp(14px, 1.5vw, 26px); display: flex; gap: 12px; justify-content: space-between; align-items: end; font-size: 14px; background: linear-gradient(transparent, #030504cd); transition: opacity .35s, transform .4s var(--ease); }
-.print-label small { color: #dfdcd7; font-size: 12px; }
 .print-label svg { flex-shrink: 0; }
 .missing { position: absolute; inset: 0; display: grid; place-content: center; }
 @media (hover: hover) and (pointer: fine) {
