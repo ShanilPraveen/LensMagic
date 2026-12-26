@@ -1,57 +1,58 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { Contact } from "./contact";
 import { Gallery } from "./gallery";
+import { cover, intro, photoSrc, selected } from "./photos";
 import { Story } from "./story";
-import { featured, photoSrc } from "./photos";
+import { CoverControl, Viewer } from "./viewer";
 
 export default function Home() {
-  const hero = featured.cover;
-
   return (
-    <>
-      <section className="hero shell" aria-labelledby="home-title">
-        <div className="hero-stage">
-          <div className="hero-media">
-            <Image src={photoSrc(hero)} alt={hero.alt} fill sizes="(max-width: 700px) 100vw, 65vw" preload />
-          </div>
-          <div className="hero-copy">
-            <p className="eyebrow"><span /> A photography journal</p>
-            <h1 id="home-title">The quiet<br /><em>in between.</em></h1>
-            <p className="hero-lede">A personal collection of wild places, built spaces, and the details worth a second look.</p>
-            <Link href="/work" className="solid-link">Explore the photographs <ArrowUpRight size={17} aria-hidden="true" /></Link>
-          </div>
-          <div className="hero-caption">
-            <span className="frame-marker" aria-hidden="true" />
-            <span><span className="hero-caption-label">Selected photograph</span><br />{hero.title}</span>
-          </div>
+    <Viewer>
+      <section className="hero" aria-labelledby="home-title">
+        <div className="hero-image">
+          <Image src={photoSrc(cover)} alt={cover.alt} style={{ objectPosition: cover.focalPoint }}
+            fill sizes="100vw" preload />
         </div>
-        <div className="hero-bar flex items-center justify-between">
-          <a href="#field-notes" className="scroll-link"><ArrowDown size={15} aria-hidden="true" /> Scroll to the photo story</a>
-          <span>Nature · Wildlife · Architecture · Product</span>
+        <div className="hero-copy">
+          <p className="kicker">The world through my lens</p>
+          <h1 id="home-title">In the quiet<br /><em>of a moment.</em></h1>
+          <p>See the extraordinary in the ordinary.</p>
+        </div>
+        <div className="hero-bar gutter flex items-center justify-between">
+          <a className="explore" href="#introduction">
+            <span className="round"><ArrowDown size={19} aria-hidden /></span>
+            Scroll to explore
+          </a>
+          <CoverControl />
         </div>
       </section>
 
-      <section className="shell story-section" id="field-notes" aria-labelledby="story-title">
-        <div className="section-heading flex flex-wrap items-end justify-between">
-          <div><p className="eyebrow"><span /> Photo story</p><h2 id="story-title">From ridge <em>to petal.</em></h2></div>
-          <Link className="text-link" href="/series/ridge-to-petal">View series <ArrowUpRight aria-hidden="true" /></Link>
+      <section id="introduction" className="spread intro inner">
+        <div className="spread-heading">
+          <p className="kicker">Behind the lens</p>
+          <h2>There’s more to see when we <em>slow down.</em></h2>
         </div>
-        <Story />
+        <figure className="intro-print">
+          <Image src={photoSrc(intro)} alt={intro.alt} fill sizes="(max-width: 760px) 92vw, 42vw" />
+        </figure>
+        <p className="prose">Photography is my way of pausing, observing and preserving the little things that often go unnoticed. Through LensMajic, I share the moments, details and perspectives that inspire me to look at the world differently.</p>
       </section>
 
-      <section className="shell selected-section" aria-labelledby="selected-title">
-        <div className="section-heading flex flex-wrap items-end justify-between">
-          <h2 id="selected-title">Selected <em>frames.</em></h2>
-          <Link className="text-link" href="/work">All photographs <ArrowUpRight aria-hidden="true" /></Link>
-        </div>
-        <Gallery items={featured.homeGallery} />
-      </section>
+      <Story />
 
-      <section className="shell home-contact">
-        <h2>Something <em>caught your eye?</em></h2>
-        <Link href="/contact" className="text-link">Get in touch <ArrowRight aria-hidden="true" /></Link>
+      <section className="selection inner">
+        <header>
+          <h2>Selected <em>frames.</em></h2>
+          <p>A few moments that stayed with me.</p>
+        </header>
+        <Gallery items={selected} featured />
+        <div className="text-center">
+          <Link className="action" href="/gallery">Explore the full gallery <ArrowUpRight aria-hidden /></Link>
+        </div>
       </section>
-    </>
+      <Contact home />
+    </Viewer>
   );
 }

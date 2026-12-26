@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Scan, X } from "lucide-react";
 import { createContext, useContext, useRef, useState } from "react";
-import { photos, photoSrc, type Photo } from "./photos";
+import { cover, photos, photoSrc, type Photo } from "./photos";
 
 type OpenViewer = (id: string, trigger: HTMLButtonElement) => void;
 const ViewerContext = createContext<OpenViewer | null>(null);
@@ -12,6 +12,17 @@ export function useViewer() {
   const open = useContext(ViewerContext);
   if (!open) throw new Error("Missing photograph viewer");
   return open;
+}
+
+export function CoverControl() {
+  const open = useViewer();
+  return (
+    <button className="cover-control" aria-haspopup="dialog" aria-label={`View full photograph, ${cover.title}`}
+      onClick={(event) => open(cover.id, event.currentTarget)}>
+      <span className="caption">{cover.title}{cover.sample && <small>Sample photograph</small>}</span>
+      <span className="round"><Scan size={20} aria-hidden /></span>
+    </button>
+  );
 }
 
 function FullFrame({ photo }: { photo: Photo }) {
