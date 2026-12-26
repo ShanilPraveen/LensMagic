@@ -3,8 +3,23 @@ node_modules/
 out/
 *.tsbuildinfo
 next-env.d.ts
-.env*.local
+.env
+.env.*
+!.env.example
+.vercel/
+*.log
+*.bundle
+.photo-import-*/
+
+# Private originals and locally prepared copies
 /photos/
+/public/photographs/
+
+# Local notes, plans and design references
+*.md
+*.mdx
+/docs/
+/plans/
 /SKILL.md
 /examples/
 /media/
