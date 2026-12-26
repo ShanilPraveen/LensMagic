@@ -16,14 +16,14 @@ export default function About() {
         </div>
         <figure>
           <div className="portrait">
-            <Image src={photoSrc(portrait)} alt={portrait.alt} fill sizes="(max-width: 760px) 165vw, 76vw" preload />
+            <Image src={photoSrc(portrait)} alt={portrait.alt} width={portrait.width} height={portrait.height}
+              sizes="(max-width: 760px) 92vw, 40vw" preload />
           </div>
-          {portrait.sample && <figcaption>Portrait placeholder · Sample photograph</figcaption>}
         </figure>
         <div className="prose">
-          <p>I’m a photography enthusiast who finds joy in observing the world and capturing moments that might otherwise go unnoticed. I’m particularly drawn to nature, its quiet beauty, intricate details and ever-changing landscapes.</p>
-          <p>For me, photography is about more than taking pictures. It’s about discovering new perspectives, experimenting with light and composition, and appreciating the extraordinary in everyday surroundings.</p>
-          <p>LensMajic is my personal space to share these discoveries, experiment creatively and connect with people who share an appreciation for photography.</p>
+          <p>I take most of my photographs with my phone. I like having a camera in my pocket when the light changes, whether I’m looking out over the hills or stopping to see the rain on a flower.</p>
+          <p>Nature is what draws me outside, but I’m just as curious about the curve of a railway line, the face of a clock tower or the way a familiar object catches the light.</p>
+          <p>LensMajic is where I keep the moments I want to revisit and share them with people who love photography too.</p>
         </div>
       </article>
       <Contact />
