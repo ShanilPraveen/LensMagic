@@ -3,8 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "env:check": "node scripts/check-env.mts",
+    "predev": "node scripts/check-env.mts",
     "dev": "next dev",
+    "prebuild": "node scripts/check-env.mts",
     "build": "next build",
+    "prestart": "node scripts/check-env.mts",
     "start": "next start",
     "photos:backup": "node scripts/backup-photos.mjs",
     "typecheck": "tsc --noEmit"
