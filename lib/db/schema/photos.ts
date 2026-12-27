@@ -19,7 +19,7 @@ export const photoUploadStatus = pgEnum("photo_upload_status", ["pending", "veri
 export const photos = pgTable("photos", {
   id: uuid("id").primaryKey().defaultRandom(),
   legacySlug: varchar("legacy_slug", { length: 120 }),
-  cloudinaryAssetId: uuid("cloudinary_asset_id"),
+  cloudinaryAssetId: uuid("cloudinary_asset_id").unique(),
   cloudinaryPublicId: text("cloudinary_public_id"),
   cloudinaryVersion: integer("cloudinary_version"),
   deliveryType: varchar("delivery_type", { length: 24 }),
@@ -48,7 +48,6 @@ export const photos = pgTable("photos", {
   updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 }, table => [
   uniqueIndex("photos_legacy_slug_uidx").on(table.legacySlug),
-  uniqueIndex("photos_cloudinary_asset_id_uidx").on(table.cloudinaryAssetId),
   uniqueIndex("photos_cloudinary_public_id_uidx").on(table.cloudinaryPublicId),
   index("photos_publication_order_idx").on(table.status, table.galleryVisible, table.sortPosition, table.id),
   check("photos_title_trimmed", sql`char_length(btrim(${table.title})) BETWEEN 1 AND 120`),

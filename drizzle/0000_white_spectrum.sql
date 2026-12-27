@@ -34,16 +34,18 @@ CREATE TABLE "photos" (
 	"revision" integer DEFAULT 1 NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "photos_cloudinary_asset_id_unique" UNIQUE("cloudinary_asset_id"),
 	CONSTRAINT "photos_title_trimmed" CHECK (char_length(btrim("photos"."title")) BETWEEN 1 AND 120),
 	CONSTRAINT "photos_description_trimmed" CHECK ("photos"."description" IS NULL OR char_length(btrim("photos"."description")) BETWEEN 1 AND 2000),
 	CONSTRAINT "photos_alt_trimmed" CHECK (char_length(btrim("photos"."alt")) BETWEEN 1 AND 300),
+	CONSTRAINT "photos_cloudinary_version_positive" CHECK ("photos"."cloudinary_version" IS NULL OR "photos"."cloudinary_version" > 0),
 	CONSTRAINT "photos_dimensions_positive" CHECK (("photos"."width" IS NULL OR "photos"."width" > 0) AND ("photos"."height" IS NULL OR "photos"."height" > 0) AND ("photos"."bytes" IS NULL OR "photos"."bytes" > 0)),
 	CONSTRAINT "photos_checksum_sha256" CHECK ("photos"."checksum" IS NULL OR "photos"."checksum" ~ '^[0-9a-f]{64}$'),
 	CONSTRAINT "photos_camera_iso_positive" CHECK ("photos"."iso" IS NULL OR "photos"."iso" > 0),
 	CONSTRAINT "photos_sort_and_revision_positive" CHECK ("photos"."sort_position" >= 0 AND "photos"."revision" > 0),
 	CONSTRAINT "photos_delivery_type" CHECK ("photos"."delivery_type" IS NULL OR "photos"."delivery_type" IN ('upload', 'authenticated', 'private')),
 	CONSTRAINT "photos_verified_asset_complete" CHECK ("photos"."upload_status" <> 'verified' OR ("photos"."cloudinary_asset_id" IS NOT NULL AND "photos"."cloudinary_public_id" IS NOT NULL AND "photos"."cloudinary_version" IS NOT NULL AND "photos"."delivery_type" IS NOT NULL AND "photos"."format" IS NOT NULL AND "photos"."width" IS NOT NULL AND "photos"."height" IS NOT NULL AND "photos"."bytes" IS NOT NULL AND "photos"."checksum" IS NOT NULL)),
-	CONSTRAINT "photos_published_verified_and_described" CHECK ("photos"."status" <> 'published' OR ("photos"."upload_status" = 'verified' AND "photos"."alt" = btrim("photos"."alt") AND char_length("photos"."alt") > 0))
+	CONSTRAINT "photos_published_verified_and_described" CHECK ("photos"."status" <> 'published' OR ("photos"."upload_status" = 'verified' AND "photos"."alt" = btrim("photos"."alt") AND char_length("photos"."alt") >= 8))
 );
 --> statement-breakpoint
 CREATE TABLE "layout_revisions" (
@@ -121,7 +123,6 @@ ALTER TABLE "photo_slots" ADD CONSTRAINT "photo_slots_revision_id_layout_revisio
 ALTER TABLE "photo_slots" ADD CONSTRAINT "photo_slots_photo_id_photos_id_fk" FOREIGN KEY ("photo_id") REFERENCES "public"."photos"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "upload_intents" ADD CONSTRAINT "upload_intents_confirmed_asset_id_photos_cloudinary_asset_id_fk" FOREIGN KEY ("confirmed_asset_id") REFERENCES "public"."photos"("cloudinary_asset_id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 CREATE UNIQUE INDEX "photos_legacy_slug_uidx" ON "photos" USING btree ("legacy_slug");--> statement-breakpoint
-CREATE UNIQUE INDEX "photos_cloudinary_asset_id_uidx" ON "photos" USING btree ("cloudinary_asset_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "photos_cloudinary_public_id_uidx" ON "photos" USING btree ("cloudinary_public_id");--> statement-breakpoint
 CREATE INDEX "photos_publication_order_idx" ON "photos" USING btree ("status","gallery_visible","sort_position","id");--> statement-breakpoint
 CREATE UNIQUE INDEX "layout_one_current_uidx" ON "layout_revisions" USING btree ("is_current") WHERE "layout_revisions"."is_current" = true;--> statement-breakpoint

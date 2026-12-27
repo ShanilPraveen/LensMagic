@@ -1,5 +1,5 @@
 {
-  "id": "5b09712f-fde6-4ab5-9746-b5e830231521",
+  "id": "d793feba-ef07-44d6-a9cd-0be50bb01638",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -209,21 +209,6 @@
           "method": "btree",
           "with": {}
         },
-        "photos_cloudinary_asset_id_uidx": {
-          "name": "photos_cloudinary_asset_id_uidx",
-          "columns": [
-            {
-              "expression": "cloudinary_asset_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "photos_cloudinary_public_id_uidx": {
           "name": "photos_cloudinary_public_id_uidx",
           "columns": [
@@ -275,7 +260,15 @@
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "photos_cloudinary_asset_id_unique": {
+          "name": "photos_cloudinary_asset_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "cloudinary_asset_id"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {
         "photos_title_trimmed": {
@@ -289,6 +282,10 @@
         "photos_alt_trimmed": {
           "name": "photos_alt_trimmed",
           "value": "char_length(btrim(\"photos\".\"alt\")) BETWEEN 1 AND 300"
+        },
+        "photos_cloudinary_version_positive": {
+          "name": "photos_cloudinary_version_positive",
+          "value": "\"photos\".\"cloudinary_version\" IS NULL OR \"photos\".\"cloudinary_version\" > 0"
         },
         "photos_dimensions_positive": {
           "name": "photos_dimensions_positive",
@@ -316,7 +313,7 @@
         },
         "photos_published_verified_and_described": {
           "name": "photos_published_verified_and_described",
-          "value": "\"photos\".\"status\" <> 'published' OR (\"photos\".\"upload_status\" = 'verified' AND \"photos\".\"alt\" = btrim(\"photos\".\"alt\") AND char_length(\"photos\".\"alt\") > 0)"
+          "value": "\"photos\".\"status\" <> 'published' OR (\"photos\".\"upload_status\" = 'verified' AND \"photos\".\"alt\" = btrim(\"photos\".\"alt\") AND char_length(\"photos\".\"alt\") >= 8)"
         }
       },
       "isRLSEnabled": false

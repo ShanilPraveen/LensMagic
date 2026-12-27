@@ -73,8 +73,32 @@ async function main() {
   const result = spawnSync(process.execPath, [cli, "migrate"], {
     env: { ...process.env, LENSMAJIC_VERIFIED_URL: url },
     stdio: "pipe",
+    maxBuffer: 8 * 1024 * 1024,
+    timeout: 120_000,
   });
-  if (result.status !== 0) throw new ConfigurationError("Drizzle migration failed. Check the reviewed SQL and database privileges.");
+  if (result.status !== 0) {
+    const spawnError = result.error as NodeJS.ErrnoException | undefined;
+    console.error(`Drizzle exit status: ${result.status ?? "none"}, signal: ${result.signal ?? "none"}, stdout bytes: ${result.stdout?.length ?? 0}, stderr bytes: ${result.stderr?.length ?? 0}, spawn issue: ${spawnError?.code ?? "none"}.`);
+    let details = [spawnError?.code, spawnError?.message, result.stdout, result.stderr]
+      .map(value => String(value ?? "")).join("\n").trim()
+      .replace(/\u001b\[[0-9;]*[A-Za-z]/gu, "")
+      .replace(/\[[^\]\r\n]+\]\s*applying migrations\.{0,3}/giu, "")
+      .replace(/\r/gu, "\n")
+      .split("\n")
+      .map(line => line.trim())
+      .filter(Boolean)
+      .join("\n");
+    for (const secret of [
+      settings.DATABASE_URL,
+      settings.DATABASE_MIGRATION_URL,
+      url,
+    ]) {
+      if (secret) details = details.replaceAll(secret, "[database URL redacted]");
+    }
+    details = details.replace(/postgres(?:ql)?:\/\/[^\s"'<>]+/giu, "[database URL redacted]");
+    if (details) console.error(details.slice(-2_000));
+    throw new ConfigurationError("Drizzle migration failed. Review the redacted error above.");
+  }
   console.log("Drizzle migration complete.");
 }
 

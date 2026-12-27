@@ -1,7 +1,7 @@
 import { defineConfig } from "drizzle-kit";
 
-// Generation is offline. Only the checked migration command supplies a connection.
-const url = process.argv[2] === "migrate" ? process.env.LENSMAJIC_VERIFIED_URL : undefined;
+// Generation is offline. Only the guarded migration wrapper supplies this variable.
+const url = process.env.LENSMAJIC_VERIFIED_URL;
 
 export default defineConfig({
   dialect: "postgresql",
