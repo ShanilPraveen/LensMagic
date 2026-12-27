@@ -11,6 +11,18 @@ next-env.d.ts
 *.bundle
 .photo-import-*/
 
+# Private import manifests, database exports and diagnostics
+/imports/
+/backups/
+/diagnostics/
+*import-manifest*.json
+*.dump
+*.sql.gz
+/*.sql
+*.har
+*.cpuprofile
+*.heapsnapshot
+
 # Private originals and locally prepared copies
 /photos/
 /public/photographs/
