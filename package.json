@@ -4,6 +4,9 @@
   "private": true,
   "scripts": {
     "env:check": "node scripts/check-env.mts",
+    "db:check": "tsx scripts/database.mts check",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/database.mts migrate",
     "predev": "node scripts/check-env.mts",
     "dev": "next dev",
     "prebuild": "node scripts/check-env.mts",
