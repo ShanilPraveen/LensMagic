@@ -14,7 +14,10 @@ export const schemas = {
     PHOTO_SOURCE: z.enum(["local", "cloud"]),
   }),
   database: z.object({ DATABASE_URL: postgres }),
-  migration: z.object({ DATABASE_MIGRATION_URL: postgres }),
+  migration: z.object({
+    DATABASE_MIGRATION_URL: postgres,
+    NEON_BRANCH_ID: z.string().regex(/^br-[a-z0-9-]+$/).or(z.literal("")).optional(),
+  }),
   auth: z.object({
     APP_ENV: appEnv,
     BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
@@ -44,11 +47,13 @@ export const schemas = {
   }),
 };
 
+export class ConfigurationError extends Error {}
+
 export function readEnv<S extends z.ZodType>(schema: S, source: Record<string, string | undefined>): z.output<S> {
   const result = schema.safeParse(source);
   if (result.success) return result.data;
 
   // Raw validation errors can contain the input, including credentials.
   const keys = new Set(result.error.issues.map(issue => issue.path[0]));
-  throw new Error(`Missing or invalid environment settings: ${[...keys].join(", ")}`);
+  throw new ConfigurationError(`Missing or invalid environment settings: ${[...keys].join(", ")}`);
 }

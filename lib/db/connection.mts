@@ -1,4 +1,5 @@
 import { Pool } from "pg";
+import { ConfigurationError } from "../env-schema.mts";
 
 type Purpose = "runtime" | "migration";
 
@@ -7,7 +8,7 @@ export function connection(value: string, purpose: Purpose, environment: string)
   const url = new URL(value);
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
   const key = purpose === "runtime" ? "DATABASE_URL" : "DATABASE_MIGRATION_URL";
-  const fail = (reason: string): never => { throw new Error(`${key} ${reason}`); };
+  const fail = (reason: string): never => { throw new ConfigurationError(`${key} ${reason}`); };
 
   if (!url.username || !url.password || !/^\/[\w-]+$/.test(url.pathname) || url.hash) {
     fail("must include a role, an encoded password and a database name.");
