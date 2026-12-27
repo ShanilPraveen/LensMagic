@@ -1,0 +1,3 @@
+ALTER TABLE "photos" DROP CONSTRAINT "photos_published_verified_and_described";--> statement-breakpoint
+ALTER TABLE "photos" ADD CONSTRAINT "photos_cloudinary_version_positive" CHECK ("photos"."cloudinary_version" IS NULL OR "photos"."cloudinary_version" > 0);--> statement-breakpoint
+ALTER TABLE "photos" ADD CONSTRAINT "photos_published_verified_and_described" CHECK ("photos"."status" <> 'published' OR ("photos"."upload_status" = 'verified' AND "photos"."alt" = btrim("photos"."alt") AND char_length("photos"."alt") >= 8));
